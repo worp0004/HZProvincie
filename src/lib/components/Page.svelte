@@ -35,6 +35,7 @@
 	import MapToolIsochrones from "./tools/MapToolIsochrones/MapToolIsochrones.svelte";
 	import MapToolConfigSwitcher from "./tools/MapToolConfigSwitcher/MapToolConfigSwitcher.svelte";
 	import MapToolFlooding from "./tools/MapToolFlooding/MapToolFlooding.svelte";
+	import MapToolRainStress from "./tools/MapToolRainStress/MapToolRainStress.svelte";
 	import MapToolZonalStatistics from "./tools/MapToolZonalStatistics/MapToolZonalStatistics.svelte";
 	import MapToolAnalysis from "./tools/MapToolAnalysis/MapToolAnalysis.svelte";
 	import MapToolPlaceBuilding from "./tools/MapToolPlaceBuilding/MapToolPlaceBuilding.svelte";
@@ -54,6 +55,7 @@
 		"layerLibrary",
 		"layerManager",
 		"flooding",
+		"rainStress",
 		"zonalStatistics",
 		"stories",
 		"projects",
@@ -68,6 +70,7 @@
 		layerLibrary: MapToolLayerLibrary,
 		layerManager: MapToolLayerManager,
 		flooding: MapToolFlooding,
+		rainStress: MapToolRainStress,
 		stories: MapToolStories,
 		projects: MapToolProjects,
 		bookmarks: MapToolBookmark,
@@ -84,6 +87,8 @@
 		} else if (toolKey === "layerManager") {
 			return { map: $map };
 		} else if (toolKey === "flooding") {
+			return {};
+		} else if (toolKey === "rainStress") {
 			return {};
 		} else if (toolKey === "stories") {
 			return {};
