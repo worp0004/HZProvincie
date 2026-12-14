@@ -5,6 +5,8 @@ import type { Map } from "./map";
 
 import { WmtsLayer } from "./layers/wmts-layer";
 import { ThreedeeLayer } from "./layers/threedee-layer";
+import { SubsurfaceThreedeeLayer } from "./layers/subsurface-threedee-layer";
+import { appliesSubsurfaceExaggeration } from "./subsurface-exaggeration";
 import { WmsLayer } from "./layers/wms-layer";
 import { BasiskaartLayer } from "./layers/basiskaart-layer";
 import { WellsLayer } from "./layers/wells/wells-layer";
@@ -18,6 +20,7 @@ import { FloodLayer } from "./layers/flood-layer";
 import { IconLayer } from "./layers/icon-layer";
 import { WfsLayer } from "./layers/wfs-layer";
 import { OgcFeaturesLayer } from "./layers/ogc-features-layer";
+import { VoxelLayer } from "./layers/voxel/voxel-layer";
 
 export class CesiumLayerFactory {
 	public convert(map: Map, config: LayerConfig): CesiumLayer<unknown> | undefined {
@@ -36,6 +39,8 @@ export class CesiumLayerFactory {
 				return this.createVectorTilesLayer(map, config);
 			case "3dtiles":
 				return this.create3DTiles(map, config);
+			case "3dtiles-voxel":
+				return this.create3DTilesVoxel(map, config);
 			case "json":
 				return this.createGeoJsonLayer(map, config);
 			case "geojson":
@@ -64,7 +69,7 @@ export class CesiumLayerFactory {
 	private createCustom(map: Map, layerConfig: LayerConfig): CesiumLayer<unknown> | undefined{;
 		const wells = layerConfig.settings["wells"] ?? "false"
 		const i3s = layerConfig.settings["i3s"] ?? "false"
-	
+
 		if(wells === "true") {
 			return this.createWellsLayer(map, layerConfig);
 		}
@@ -77,7 +82,14 @@ export class CesiumLayerFactory {
 	}
 
 	private create3DTiles(map: Map, layerConfig: LayerConfig): CesiumLayer<Cesium3DTileset> {
+		if (appliesSubsurfaceExaggeration(layerConfig)) {
+			return new SubsurfaceThreedeeLayer(map, layerConfig);
+		}
 		return new ThreedeeLayer(map, layerConfig);
+	}
+
+	private create3DTilesVoxel(map: Map, layerConfig: LayerConfig): VoxelLayer {
+		return new VoxelLayer(map, layerConfig);
 	}
 
 	private createVectorTilesLayer(map: Map, layerConfig: LayerConfig): CesiumLayer<ImageryLayer> {
