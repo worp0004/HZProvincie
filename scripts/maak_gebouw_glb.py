@@ -35,6 +35,29 @@ DEFAULT_V7_SCRIPT = REPO_DIR.parent / "docs" / "maak_3dbag_zeeland_3dtiles_v7.py
 DEFAULT_WORKDIR = REPO_DIR.parent / "3dbag_werkmap"
 DEFAULT_OUTDIR = REPO_DIR / "static" / "models"
 
+# Naam in het v7-script (Zeeland-tileset) -> naam van hetzelfde veld in de 3D-laag van PDOK (3D Basisvoorziening)
+PDOK_NAMES = {
+    "bag_id": "identificatie",
+    "bouwjaar": "oorspronkelijkBouwjaar",
+    "begin_geldigheid": "beginGeldigheid",
+    "documentdatum": "documentDatum",
+    "documentnummer": "documentNummer",
+    "daktype": "rf_roof_type",
+    "maaiveldhoogte": "rf_h_ground",
+    "dakhoogte_min": "rf_roof_elevation_min",
+    "dakhoogte_50p": "rf_roof_elevation_50p",
+    "dakhoogte_70p": "rf_roof_elevation_70p",
+    "dakhoogte_max": "rf_roof_elevation_max",
+    "nokhoogte": "rf_h_roof_ridge",
+    "volume_lod22": "rf_volume_lod22",
+    "glazen_dak": "rf_is_glass_roof",
+    "bron_puntenwolk": "rf_pc_source",
+    "datum_puntenwolk": "rf_pc_year",
+    "puntenwolk_onvoldoende": "rf_pointcloud_unusable",
+    "selectiereden_puntenwolk": "rf_pc_select",
+    "rmse_lod22": "rf_rmse_lod22",
+}
+
 PDOK_PAND_URL = (
     "https://api.pdok.nl/kadaster/bag/ogc/v2/collections/pand/items"
     "?identificatie={}&crs=http://www.opengis.net/def/crs/EPSG/0/28992&f=json"
@@ -222,10 +245,11 @@ def make_building_glb(v7, cityjson, object_id, outdir):
     write_building_glb(v7, local_vertices, local_triangles, glb_path)
     print(f"Opgeslagen: {glb_path}")
 
-    # Zelfde BAG-velden als in de tileset, zodat de thema's in de viewer ook op dit gebouw werken
-    attributes = v7.feature_properties(object_id, cityjson["CityObjects"][object_id])
+    # Zelfde veldnamen als in de 3D-laag van PDOK, zodat de thema's in de viewer ook op dit gebouw werken
+    v7_attributes = v7.feature_properties(object_id, cityjson["CityObjects"][object_id])
+    attributes = {PDOK_NAMES.get(name, name): value for name, value in v7_attributes.items()}
     return {
-        "title": f"Pand {pand_number} ({attributes.get('bouwjaar')})",
+        "title": f"Pand {pand_number} ({attributes.get('oorspronkelijkBouwjaar')})",
         "url": f"models/{object_id}.glb",
         "footprint": footprint_outline(local_vertices, local_triangles),
         "attributes": attributes,

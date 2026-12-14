@@ -434,6 +434,7 @@ LayerSettings
 |tilesetHeight|3D tiles layer height (z position) can be changed, supply the change in meters here|0|number|
 |enableHeightControl|Allows the user to set the tilesetHeight using an input element. The tileset height is taken as the input element's initial value.|false|boolean|
 |defaultTheme|If a layer has themes, you can set the default theme to use here|First in the list if not set|string|
+|maximumScreenSpaceError|The maximum screen space error used to drive the level of detail of this layer. With a lower value detailed tiles are loaded from further away, which uses more memory.|16|number|
 |style|A cesium 3D Tiles style object as defined in [the documentation](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileStyle.html). For pointclouds, this is where you set the `pointSize` attribute. ||Object|
 |themes|List of type theme, themes can be used to style features in 3D Tiles||Array<[Theme](#themes-for-3d-tiles)>|
 |filter|Filter to apply to the 3D Tiles layer.||[3D Tiles Filter](#filtering-3d-tiles)|
