@@ -92,7 +92,7 @@
 
 		if (found.distanceRings) {
 			hasRings = true;
-			rings = [...get(found.distanceRings)];
+			rings = [...(get(found.distanceRings) as Array<number>)];
 		} else {
 			warnOnce(
 				"de laag mist distanceRings: sliders werken pas na de aanpassing in threedee-layer.ts"

@@ -205,9 +205,7 @@ export class FeatureInfoHandler {
 
         let title = this.getCesium3DTileFeatureName(feature);
 
-        //@ts-ignore
         const configId = feature.tileset.config_id;
-        //@ts-ignore
         const tiltesetTitle = feature.tileset.title;
 
         if (tiltesetTitle) {
@@ -218,7 +216,7 @@ export class FeatureInfoHandler {
             }
         }
 
-        const selectedLayer = this.map.getLayerById(configId);
+        const selectedLayer = configId ? this.map.getLayerById(configId) : undefined;
         if (selectedLayer?.config.disablePopup) return undefined;
 
         return new FeatureInfo(title, records);
@@ -307,6 +305,6 @@ export class FeatureInfoHandler {
 
     private getLayerName(configId: string): string {
         const layer = this.map.getLayerById(configId);
-        return layer.title ?? "";
+        return layer?.title ?? "";
     }
 }
