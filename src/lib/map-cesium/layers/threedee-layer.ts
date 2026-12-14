@@ -403,6 +403,7 @@ export class ThreedeeLayer extends PrimitiveLayer {
 	public selectedCenter: Writable<Cesium.Cartesian3 | undefined> = writable(undefined);
 	public distanceActive: Writable<boolean> = writable(false);
 	public distanceRings: Writable<[number, number, number]> = writable([100, 300, 600]);
+	private blendBeforeDistance: { mode: Cesium.Cesium3DTileColorBlendMode; amount: number } | undefined;
 
 	public setDistanceShader(center: Cesium.Cartesian3): void {
 		if (!this.source) return;
@@ -427,12 +428,25 @@ export class ThreedeeLayer extends PrimitiveLayer {
 			material.diffuse = c;
 		}`
 		});
+
+		// A theme is multiplied with the colours of the shader by default, which makes them dark and hard to read.
+		// While the analysis is on, only its own colours are shown.
+		if (!this.blendBeforeDistance) {
+			this.blendBeforeDistance = { mode: this.source.colorBlendMode, amount: this.source.colorBlendAmount };
+		}
+		this.source.colorBlendMode = Cesium.Cesium3DTileColorBlendMode.MIX;
+		this.source.colorBlendAmount = 0;
 		this.map.refresh();
 	}
 
 	public clearDistanceShader(): void {
 		if (!this.source) return;
 		this.source.customShader = undefined;
+		if (this.blendBeforeDistance) {
+			this.source.colorBlendMode = this.blendBeforeDistance.mode;
+			this.source.colorBlendAmount = this.blendBeforeDistance.amount;
+			this.blendBeforeDistance = undefined;
+		}
 		this.map.refresh();
 	}
 
